@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/mamlacha/english/sw.js', { scope: '/mamlacha/english/' })})}
