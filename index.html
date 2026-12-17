@@ -171,7 +171,7 @@ function obChk(){const b=$('#obgo');if(b){const ok=_ob.name.trim()&&_ob.av;b.sty
 function obPick(e){_ob.av=e;document.querySelectorAll('#obg .st').forEach(b=>b.style.borderColor=b.dataset.e===e?'#f59e0b':'transparent');obChk()}
 async function obDone(){const n=_ob.name.trim();if(!n||!_ob.av)return;const a=AVS.find(x=>x.e===_ob.av);
  try{await sb('profiles?user_id=eq.'+SES.user.id,{method:'PATCH',body:{child_name:n,avatar:a.e,gender:a.g}})}catch(e){return toast('לא הצלחנו לשמור, נסו שוב')}
- const first=!PROF.child_name;PROF.child_name=n;PROF.avatar=a.e;PROF.gender=a.g;setP();if(first&&access())firstPhoto();else route()}
+ const first=!PROF.child_name;PROF.child_name=n;PROF.avatar=a.e;PROF.gender=a.g;localStorage.setItem('wk-prof',JSON.stringify(PROF));setP();if(first&&access())firstPhoto();else route()}
 function firstPhoto(){app.innerHTML=`<h1>📷 המילים של השבוע</h1><div class="card" style="text-align:center"><p class="sub">להורים: צלמו את דף ההכתבה של ${esc(P.name)}, ונוסיף את המילים.</p><label class="big" style="cursor:pointer">📷 צילום הדף<input type="file" accept="image/*" style="display:none" onchange="scanPhoto(this.files[0])"></label><div style="height:10px"></div><button class="big gray" onclick="home()">אחר כך</button></div>`}
 function setP(){P=PROF&&PROF.child_name?{name:PROF.child_name,av:PROF.avatar,g:PROF.gender}:null}
 let S=load();
