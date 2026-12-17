@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ממלכת המילים</title>
+<meta name="theme-color" content="#c026d3">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Rubik","Noto Sans Hebrew","Segoe UI",Arial,sans-serif;color:#4a1d4f;
+ background:linear-gradient(160deg,#ffe4f3 0%,#f5d0fe 45%,#ddd6fe 100%);background-attachment:fixed;
+ user-select:none;-webkit-user-select:none;overflow-x:hidden}
+#app{max-width:820px;margin:0 auto;padding:12px 12px 28px;min-height:100%}
+button{font-family:inherit;cursor:pointer;border:none}
+.word{font-family:"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pill{background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 2px 6px #c026d333;font-size:18px}
+.iconbtn{background:#fff;border-radius:50%;width:48px;height:48px;font-size:24px;box-shadow:0 2px 6px #c026d333}
+h1{text-align:center;font-size:28px;margin:8px 0 2px;color:#a21caf;text-shadow:0 2px 0 #fff}
+.sub{text-align:center;margin:0 0 12px;font-size:17px;opacity:.85}
+.princess{font-size:84px;text-align:center;line-height:1;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.bubble{background:#fff;border-radius:20px;padding:10px 16px;margin:8px auto 14px;width:fit-content;max-width:92%;font-size:20px;font-weight:600;box-shadow:0 3px 10px #a21caf22;text-align:center}
+.card{background:#ffffffd9;border-radius:24px;padding:14px;margin:10px 0;box-shadow:0 4px 14px #a21caf1f}
+.card h2{margin:0 0 10px;font-size:20px;color:#86198f}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#fdf4ff;border:2px solid #f0abfc;border-radius:999px;padding:8px 14px;font-size:17px;font-weight:600;color:#86198f}
+.chip.on{background:linear-gradient(135deg,#e879f9,#c026d3);color:#fff;border-color:#c026d3}
+.modes{display:grid;grid-template-columns:1fr;gap:10px}
+.mode{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;font-size:22px;font-weight:700;color:#fff;text-align:right;box-shadow:0 5px 0 #0002}
+.mode:active{transform:translateY(3px);box-shadow:0 2px 0 #0002}
+.mode .em{font-size:40px}
+.mode small{display:block;font-size:14px;font-weight:500;opacity:.9}
+.m1{background:linear-gradient(135deg,#f472b6,#db2777)}
+.m2{background:linear-gradient(135deg,#c084fc,#9333ea)}
+.m3{background:linear-gradient(135deg,#60a5fa,#7c3aed)}
+.big{display:block;width:100%;padding:14px;border-radius:18px;font-size:21px;font-weight:700;color:#fff;background:linear-gradient(135deg,#e879f9,#c026d3);box-shadow:0 4px 0 #86198f}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #86198f}
+.big.gray{background:#e9d5ff;color:#6b21a8;box-shadow:0 4px 0 #c4b5fd}
+.big.green{background:linear-gradient(135deg,#4ade80,#16a34a);box-shadow:0 4px 0 #166534}
+.row{display:flex;gap:10px}.row>*{flex:1}
+/* game */
+.prog{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}
+.prog i{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #e879f9}
+.prog i.done{background:#e879f9}.prog i.cur{background:#fde047;border-color:#ca8a04;transform:scale(1.25)}
+.listen{display:flex;gap:10px;justify-content:center;margin:6px 0}
+.speak{background:linear-gradient(135deg,#fde047,#f59e0b);color:#78350f;border-radius:999px;padding:12px 22px;font-size:22px;font-weight:800;box-shadow:0 4px 0 #b45309}
+.speak.sm{padding:12px 16px;background:#fff7d6;box-shadow:0 4px 0 #fcd34d}
+.speak:active{transform:translateY(3px);box-shadow:0 1px 0 #b45309}
+.show{background:#fff;border:3px dashed #f0abfc;border-radius:20px;text-align:center;font-size:60px;padding:4px 0 14px;margin:8px 0;color:#7e22ce}
+.answer{min-height:112px;background:#fff;border-radius:22px;border:3px solid #f0abfc;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:6px;padding:10px;margin:8px 0}
+.answer .ph{color:#d8b4fe;font-size:20px}
+.tile{font-size:54px;line-height:1.25;min-width:58px;padding:0 6px 10px;border-radius:14px;background:#fdf4ff;border:2px solid #f5d0fe;color:#581c87;text-align:center}
+.tile.sel{border-color:#f59e0b;background:#fef9c3;box-shadow:0 0 0 3px #fde68a}
+.tile.bad{background:#fee2e2;border-color:#f87171;animation:shake .4s}
+.tile.half{background:#ffedd5;border-color:#fb923c;animation:shake .4s}
+.tile.good{background:#dcfce7;border-color:#4ade80}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.msg{text-align:center;font-size:20px;font-weight:700;min-height:30px;margin:4px 0}
+.msg.okm{color:#15803d}.msg.nom{color:#c2410c}
+.kb{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:6px}
+.k{background:#fff;border-radius:12px;font-size:30px;padding:6px 0 10px;box-shadow:0 3px 0 #e9d5ff;color:#581c87;line-height:1.2}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 #e9d5ff;background:#fae8ff}
+.k.fin{background:#f5f3ff}
+.vk{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:8px}
+.v{background:#fef3c7;border-radius:12px;font-size:30px;padding:2px 0 4px;box-shadow:0 3px 0 #fcd34d;color:#7c2d12;line-height:1.3}
+.v small{display:block;font-size:10px;font-weight:600;line-height:1.1;color:#92400e}
+.v:active{transform:translateY(2px);box-shadow:0 1px 0 #fcd34d}
+.acts{display:grid;grid-template-columns:1fr 1fr 2fr;gap:8px;margin-top:10px}
+.acts button{padding:12px;border-radius:16px;font-size:20px;font-weight:700}
+.del{background:#fff;color:#9f1239;box-shadow:0 3px 0 #fecdd3}
+.hint{background:#fff;color:#a16207;box-shadow:0 3px 0 #fde68a}
+.ok{background:linear-gradient(135deg,#4ade80,#16a34a);color:#fff;box-shadow:0 3px 0 #166534}
+.stars{text-align:center;font-size:30px;min-height:38px}
+/* hand */
+.hand{display:flex;flex-wrap:wrap;gap:10px 8px;justify-content:flex-start;margin:8px 0 34px}
+.hbox{position:relative;width:120px;height:170px;background:#fff;border-radius:16px;border:3px solid #f0abfc;touch-action:none}
+.hbox canvas{width:100%;height:100%;display:block;border-radius:13px;touch-action:none}
+.hbox .x{position:absolute;top:-12px;left:-12px;width:32px;height:32px;border-radius:50%;background:#fff;border:2px solid #f0abfc;font-size:15px;color:#9f1239;padding:0}
+.hbox .rd{position:absolute;bottom:-34px;left:0;right:0;text-align:center;font-size:24px;color:#6b21a8}
+.hbox.good{border-color:#4ade80}.hbox.bad{border-color:#f87171;animation:shake .4s}.hbox.half{border-color:#fb923c;animation:shake .4s}
+.m0{background:linear-gradient(135deg,#fb7185,#e11d48)}
+.newcard{background:linear-gradient(135deg,#fef08a,#fbcfe8);border-radius:22px;padding:12px 16px;margin:10px 0;text-align:center;font-size:20px;font-weight:800;color:#86198f;box-shadow:0 4px 14px #a21caf22}
+/* scramble */
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.pool .tile{cursor:pointer;box-shadow:0 4px 0 #f0abfc;background:#fff}
+.pool .tile.used{opacity:.2;pointer-events:none}
+/* learn */
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.wcard{background:#fff;border-radius:20px;font-size:46px;padding:8px 0 16px;box-shadow:0 4px 0 #f0abfc;color:#6b21a8;line-height:1.3}
+.wcard:active,.wcard.bump{transform:scale(1.06);background:#fdf4ff}
+/* stickers */
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.st{background:#fff;border-radius:18px;font-size:44px;text-align:center;padding:10px 0;box-shadow:0 3px 0 #f0abfc}
+.st.lock{filter:grayscale(1);opacity:.25}
+.bar{height:18px;background:#fff;border-radius:999px;overflow:hidden;border:2px solid #f0abfc}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f9a8d4,#c026d3)}
+/* parent */
+.p input[type=text],.p input[type=number],.p textarea{width:100%;font-size:18px;padding:10px;border-radius:12px;border:2px solid #e9d5ff;font-family:inherit;user-select:text;-webkit-user-select:text}
+.p textarea{min-height:130px}
+.p .wordchip{font-size:24px}
+.p .wordchip b{font-size:15px;color:#be123c;margin-right:6px}
+.small{font-size:15px;opacity:.85}
+.lst{border-bottom:1px solid #f3e8ff;padding:10px 0}
+.lst:last-child{border:none}
+.btn{background:#f5f3ff;color:#6b21a8;border-radius:12px;padding:8px 12px;font-size:16px;font-weight:700;margin:4px 0 0 4px}
+.btn.red{background:#ffe4e6;color:#be123c}
+.btn.rec{background:#fee2e2;color:#b91c1c}
+.btn.recing{background:#dc2626;color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.recrow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f3e8ff;padding:6px 0}
+.recrow .word{font-size:34px;line-height:1.4}
+table{width:100%;border-collapse:collapse;font-size:16px}td,th{padding:6px;border-bottom:1px solid #f3e8ff;text-align:right}
+td.word{font-size:24px}
+label.tg{display:flex;align-items:center;gap:10px;font-size:17px;margin:8px 0}
+label.tg input{width:24px;height:24px}
+/* fx */
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.cf{position:absolute;top:-40px;font-size:30px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.overlay{position:fixed;inset:0;background:#4a044e88;display:flex;align-items:center;justify-content:center;z-index:40;padding:20px}
+.pop{background:#fff;border-radius:28px;padding:22px;text-align:center;max-width:420px;width:100%;animation:zoom .35s}
+@keyframes zoom{from{transform:scale(.6);opacity:0}}
+.pop .bigst{font-size:110px;line-height:1.1}
+@media (min-width:700px){.modes{grid-template-columns:1fr 1fr}.mode{flex-direction:column;text-align:center}.k{font-size:36px}.tile{font-size:64px}}
+@media (max-width:380px){.k,.v{font-size:25px}.tile{font-size:44px;min-width:48px}}
+.hand{gap:46px 8px;margin-bottom:44px}
+.hbox{width:calc((100% - 16px)/3);max-width:170px;height:auto;aspect-ratio:12/17}
+label.tg{align-items:flex-start;line-height:1.4}label.tg input{flex:none}
+@media(max-width:480px){.sgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.st{font-size:38px}}
+.lock-lbl{width:auto;padding:0 12px;border-radius:999px;font-size:17px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fx"></div>
+<script src="audio/map.js"></script>
+<script>
+'use strict';
+/* ====== DATA ====== */
+const DEFAULT_LISTS=[
+ {id:'d-bonus-1',title:'⭐ מילים בונוס',date:'0000',words:['יָד','חַם','קַר','רַק','דַּק','שָׁר','נָח','מָה','אַבָּא','שַׁבָּת','בַּת','שָׁנָה','שָׁתָה','בָּנָה','קָרָא','לָמַד','יָרַד','אָהַב','שָׁמַר','חָלַם','לָקַח','לָחַם','נָחָשׁ','בָּרָק','תָּמָר','אָדָם','דָּבָר','מַתָּנָה','שָׁלַח','שָׁאַל','נָשַׁם','קָשָׁה','נָחַת','בָּרַח','רָקַד','קָנָה','תָּלָה','רָאָה','בָּחַר','שָׁבַר','נָהָר','חָדָשׁ','שָׁלָם','חַלָּה']}
+];
+const STICKERS=['👑','🦄','🏰','💎','🧚‍♀️','🌈','🦋','🎀','🌸','🪄','🐴','🍰','🌟','💖','🐱','🎠','🌷','🧁','🐬','🍓','🪞','🫖','🐞','🌙','🎂','🦢','🍭','🐰','🌺','✨'];
+const PER_STICKER=10;
+let KEY='wk-anon';
+const VN={'\u05B8':'קָמָץ','\u05B7':'פַּתָּח','\u05B6':'סֶגּוֹל','\u05B5':'צֵירֵי','\u05B4':'חִירִיק','\u05B9':'חוֹלָם','\u05BB':'קֻבּוּץ','\u05B0':'שְׁוָא','\u05B2':'חֲטַף פַּתָּח','\u05B1':'חֲטַף סֶגּוֹל','\u05B3':'חֲטַף קָמָץ'};
+const BASE_V=['\u05B8','\u05B7','\u05B6','\u05B5','\u05B4','\u05B9','\u05BB','\u05B0'];
+const KEYS=['א','בּ','ב','ג','ד','ה','ו','וּ','וֹ','ז','ח','ט','י','כּ','כ','ך','ל','מ','ם','נ','ן','ס','ע','פּ','פ','ף','צ','ץ','ק','ר','ש','ת'];
+const FIN={'ם':'מ','ן':'נ','ך':'כ','ף':'פ','ץ':'צ'};
+const DG=new Set(['ב','כ','פ','ו']);
+const PRAISE=['כָּל הַכָּבוֹד!','מְדֻיָּק!','@@A','@@B','יוֹפִי!','מַדְהִים!','וָאוּ, אֵיזֶה יֹפִי!'];
+const ICONS=['🌸','💖','👑','✨','🦄','🌈','💎','🎀'];
+
+const AVS=[{e:'👸',g:'f',t:'נְסִיכָה'},{e:'🧚‍♀️',g:'f',t:'פֵּיָה'},{e:'🦄',g:'f',t:'חַד־קַרְנִית'},{e:'🦸‍♀️',g:'f',t:'גִּבּוֹרַת־עַל'},{e:'🤴',g:'m',t:'נָסִיךְ'},{e:'🦸',g:'m',t:'גִּבּוֹר־עַל'},{e:'🐉',g:'m',t:'דְּרָקוֹן'},{e:'🚀',g:'m',t:'אַסְטְרוֹנָאוּט'}];
+const PKEY='wk-profile';
+let P=null,PROF=null;
+function gx(f,m){return P&&P.g==='m'?m:f}
+function pav(){return AVS.find(a=>a.e===(P&&P.av))||AVS[0]}
+function pname(){return P?(P.nik||P.name):''}
+let _ob=null;
+function onboard(change){_ob={av:(P&&P.av)||'',name:(P&&P.name)||''};
+ app.innerHTML=(change?'<div class="top"><button class="iconbtn" onclick="home()">➡️</button><span></span></div>':'')+`<h1>👑 ${change?'מִי אַתֶּם?':'בְּרוּכִים הַבָּאִים!'} 👑</h1><div class="card"><label style="font-weight:700;font-size:20px">מַה הַשֵּׁם שֶׁלָּךְ?</label><input type="text" id="obn" maxlength="14" value="${esc(_ob.name)}" placeholder="כִּתְבוּ אֶת הַשֵּׁם" style="width:100%;font-size:26px;padding:10px;border-radius:14px;border:3px solid #f0abfc;margin:8px 0;text-align:center" oninput="_ob.name=this.value;obChk()"></div>
+ <div class="card"><div style="font-weight:700;font-size:20px;margin-bottom:6px">בַּחֲרוּ דְּמוּת</div><div class="sgrid" id="obg">${AVS.map(a=>`<button class="st" data-e="${a.e}" onclick="obPick('${a.e}')" style="border:4px solid ${a.e===_ob.av?'#f59e0b':'transparent'}">${a.e}<div style="font-size:13px">${a.t}</div></button>`).join('')}</div></div>
+ <button class="big" id="obgo" onclick="obDone()">🚀 יוֹצְאִים לַדֶּרֶךְ</button>`;obChk()}
+function obChk(){const b=$('#obgo');if(b){const ok=_ob.name.trim()&&_ob.av;b.style.opacity=ok?1:.4}}
+function obPick(e){_ob.av=e;document.querySelectorAll('#obg .st').forEach(b=>b.style.borderColor=b.dataset.e===e?'#f59e0b':'transparent');obChk()}
+async function obDone(){const n=_ob.name.trim();if(!n||!_ob.av)return;const a=AVS.find(x=>x.e===_ob.av);
+ try{await sb('profiles?user_id=eq.'+SES.user.id,{method:'PATCH',body:{child_name:n,avatar:a.e,gender:a.g}})}catch(e){return toast('לא הצלחנו לשמור, נסו שוב')}
+ const first=!PROF.child_name;PROF.child_name=n;PROF.avatar=a.e;PROF.gender=a.g;setP();if(first&&access())firstPhoto();else route()}
+function firstPhoto(){app.innerHTML=`<h1>📷 המילים של השבוע</h1><div class="card" style="text-align:center"><p class="sub">להורים: צלמו את דף ההכתבה של ${esc(P.name)}, ונוסיף את המילים.</p><label class="big" style="cursor:pointer">📷 צילום הדף<input type="file" accept="image/*" style="display:none" onchange="scanPhoto(this.files[0])"></label><div style="height:10px"></div><button class="big gray" onclick="home()">אחר כך</button></div>`}
+function setP(){P=PROF&&PROF.child_name?{name:PROF.child_name,av:PROF.avatar,g:PROF.gender}:null}
+let S=load();
+function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+ s=s||{};s.lists=s.lists||[];s.removed=s.removed||[];s.stats=s.stats||{};s.stars=s.stars||0;s.seenSt=s.seenSt||0;
+ s.settings=Object.assign({strict:false,voice:true,rate:0.75},s.settings||{});if(!s.settings.sv){s.settings.strict=false;s.settings.sv=1}
+ for(const d of DEFAULT_LISTS){const ex=s.lists.find(l=>l.id===d.id);if(ex){if(!ex.edited){ex.words=d.words.slice();ex.title=d.title;ex.fresh=!!d.fresh}}else if(!s.removed.includes(d.id))s.lists.push(JSON.parse(JSON.stringify(d)))}
+ s.lists.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ return s}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));pushSoon()}
+
+/* ====== HEBREW ====== */
+function parse(w){const out=[];for(const ch of (w||'').normalize('NFD')){const c=ch.codePointAt(0);
+  if(c>=0x5D0&&c<=0x5EA)out.push({l:ch,d:false,v:''});
+  else if(!out.length)continue;
+  else if(c===0x5BC)out[out.length-1].d=true;
+  else if(c>=0x5B0&&c<=0x5BB)out[out.length-1].v=(c===0x5BA?'\u05B9':ch);}
+ return out}
+function cstr(c){return c.l+(c.d&&DG.has(c.l)?'\u05BC':'')+(c.v||'')}
+function nv(v){if(S.settings.strict)return v;return {'\u05B8':'\u05B7','\u05B5':'\u05B6','\u05B2':'\u05B7','\u05B1':'\u05B6'}[v]||v}
+function letKey(c){return c.l+(c.d&&DG.has(c.l)?'*':'')}
+function cmpCell(t,g){if(!t||!g)return 'bad';if(letKey(t)!==letKey(g))return 'bad';if(nv(t.v)!==nv(g.v))return 'half';return 'good'}
+function cleanWord(t){return t.normalize('NFC').replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05D0-\u05EA]/g,'')}
+const SOUND=[['כ','ק'],['ת','ט'],['א','ע'],['ח','כ'],['ו','ב'],['ס','ש'],['ך','ח']];
+function sameSound(a,b){const A=a.l==='כ'&&a.d?'ק':a.l,B=b.l==='כ'&&b.d?'ק':b.l;return SOUND.some(p=>p.includes(A)&&p.includes(B))}
+function explain(T,G,reveal){
+ for(let i=0;i<Math.max(T.length,G.length);i++){const t=T[i],g=G[i];
+  if(!t)return 'חֲסֵרָה עוֹד אוֹת 🙂';
+  if(!g)return 'יֵשׁ אוֹת מְיֻתֶּרֶת בַּסּוֹף';
+  if(letKey(t)!==letKey(g)){
+   if(FIN[g.l]&&FIN[g.l]===t.l)return 'בְּסוֹף מִלָּה כּוֹתְבִים '+g.l+' סוֹפִית';
+   if(FIN[t.l]&&FIN[t.l]===g.l)return 'הָאוֹת '+t.l+' בָּאָה רַק בְּסוֹף מִלָּה';
+   if(t.l===g.l)return reveal?(g.d?'צָרִיךְ '+g.l+'ּ עִם נְקֻדָּה בְּתוֹכָהּ':'כָּאן '+g.l+' בְּלִי נְקֻדָּה'):gx('שִׂימִי','שִׂים')+' לֵב לַנְּקֻדָּה בְּתוֹךְ הָאוֹת';
+   if(sameSound(t,g))return reveal?'נִשְׁמָע אוֹתוֹ דָּבָר, אֲבָל כָּאן כּוֹתְבִים '+cstr({l:g.l,d:g.d,v:''}):'יֵשׁ אוֹת אַחֶרֶת שֶׁנִּשְׁמַעַת אוֹתוֹ דָּבָר 🤔';
+   return reveal?'כָּאן צְרִיכָה לִהְיוֹת הָאוֹת '+cstr({l:g.l,d:g.d,v:''}):'הָאוֹת הָאֲדֻמָּה לֹא נְכוֹנָה';}
+  if(nv(t.v)!==nv(g.v)){
+   if(!g.v)return 'עַל הָאוֹת '+g.l+' אֵין נִקּוּד';
+   if(!t.v)return 'חָסֵר נִקּוּד בָּאוֹת '+t.l;
+   return reveal?'צָרִיךְ '+VN[g.v]+' וְלֹא '+VN[t.v]:'הַנִּקּוּד בָּאוֹת הַכְּתֻמָּה לֹא נָכוֹן';}
+ }return ''}
+
+/* ====== SOUND ====== */
+let curAudio=null;let voices=[];function loadVoices(){voices=speechSynthesis.getVoices()}
+if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function heVoice(){return voices.find(v=>/^(he|iw)/i.test(v.lang))}
+function say(text,rate){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='he-IL';const v=heVoice();if(v)u.voice=v;u.rate=rate||S.settings.rate;speechSynthesis.speak(u)}
+function afile(t){const m=window.AUDIO||{};const k=m[(t||'').normalize('NFC')];return k?'audio/'+k+'.mp3':null}
+function playUrl(u,rate){if(curAudio)curAudio.pause();if('speechSynthesis'in window)speechSynthesis.cancel();curAudio=new Audio(u);curAudio.playbackRate=rate||1;const p=curAudio.play();if(p&&p.catch)p.catch(()=>{});return curAudio}
+function cheer(text){if(!S.settings.voice)return;const f=afile(text);if(f)playUrl(f);else say(text,0.95)}
+async function speakWord(w,slow){const b=await recGet(w).catch(()=>null);
+ if(b){playUrl(URL.createObjectURL(b),slow?0.6:1);return}
+ const fs=slow&&afile('slow|'+w);if(fs){playUrl(fs,1);return}
+ const f=afile(w);if(f){playUrl(f,slow?0.7:1);return}
+ if(!heVoice())toast('🎙️ למילה הזאת אין עדיין קול – ההורים יכולים להקליט אותה באזור ההורים');
+ say(w,slow?Math.max(0.45,S.settings.rate-0.3):S.settings.rate)}
+function toast(t){const e=document.createElement('div');e.textContent=t;e.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#701a75;color:#fff;padding:10px 16px;border-radius:14px;z-index:60;font-size:16px;max-width:90%;text-align:center';document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}
+let AC=null;function tone(freqs,dur,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;
+ freqs.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+ const s=t+i*dur;g.gain.setValueAtTime(0.0001,s);g.gain.exponentialRampToValueAtTime(0.25,s+0.02);g.gain.exponentialRampToValueAtTime(0.0001,s+dur*1.6);o.start(s);o.stop(s+dur*1.7)})}catch(e){}}
+const sfx={tap:()=>tone([660],0.05,'triangle'),ok:()=>tone([523,659,784,1047],0.11),no:()=>tone([330,262],0.16,'triangle'),win:()=>tone([523,659,784,1047,784,1047,1319],0.12)};
+
+/* ====== IndexedDB (recordings) ====== */
+let dbp=null;function db(){return dbp=dbp||new Promise((res,rej)=>{const r=indexedDB.open('eve-dict',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function recGet(w){const d=await db();return new Promise(r=>{const q=d.transaction('rec').objectStore('rec').get(w);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
+async function recPut(w,b){const d=await db();return new Promise(r=>{const t=d.transaction('rec','readwrite');t.objectStore('rec').put(b,w);t.oncomplete=r})}
+async function recDel(w){const d=await db();return new Promise(r=>{const t=d.transaction('rec','readwrite');t.objectStore('rec').delete(w);t.oncomplete=r})}
+
+/* ====== HELPERS ====== */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function allWords(){const m=new Set();S.lists.forEach(l=>l.words.forEach(w=>m.add(w)));return [...m]}
+function st(w){return S.stats[w]||(S.stats[w]={a:0,f:0,m:0,k:0})}
+function weight(w){const s=S.stats[w];if(!s)return 3;return Math.max(1,1+s.m*2-s.k)}
+function freshList(){for(const l of S.lists.slice().reverse()){if(l.fresh&&l.words.some(w=>!(S.stats[w]&&S.stats[w].a>0)))return l}return null}
+function wpick(pool,n){pool=pool.slice();const out=[];while(out.length<n&&pool.length){let tot=pool.reduce((a,w)=>a+weight(w),0),r=Math.random()*tot;
+ for(let i=0;i<pool.length;i++){r-=weight(pool[i]);if(r<=0||i===pool.length-1){out.push(pool.splice(i,1)[0]);break}}}return out}
+const SESSION=8;
+function pickSession(){const f=freshList();if(f){G_fresh=f.id;return shuffle(f.words.filter(w=>!(S.stats[w]&&S.stats[w].a>0))).slice(0,SESSION)}G_fresh=null;
+ let pool=allWords().filter(w=>!(S.recent||[]).includes(w));if(pool.length<SESSION)pool=allWords();
+ const out=wpick(pool,SESSION);S.recent=out;save();return out}
+let G_fresh=null;
+function confetti(n){const fx=$('#fx');for(let i=0;i<(n||26);i++){const e=document.createElement('div');e.className='cf';e.textContent=rnd(ICONS);
+ e.style.left=Math.random()*100+'vw';e.style.animationDuration=(1.6+Math.random()*1.8)+'s';e.style.animationDelay=Math.random()*0.4+'s';e.style.fontSize=(20+Math.random()*22)+'px';fx.appendChild(e);setTimeout(()=>e.remove(),4200)}}
+function header(back){return `<div class="top">${back?`<button class="iconbtn" onclick="${back}">➡️</button>`:'<span></span>'}<span class="pill">⭐ ${S.stars}</span></div>`}
+
+/* ====== HOME ====== */
+function home(){G=null;const f=freshList();
+ app.innerHTML=`<div class="top"><button class="iconbtn lock-lbl" onclick="gate()" title="להורים">🔒 להורים</button><span class="pill">⭐ ${S.stars}</span><button class="iconbtn" onclick="stickers()">🎀</button></div>
+ <h1>👑 מַמְלֶכֶת הַמִּלִּים שֶׁל ${esc(pname())} 👑</h1>
+ <div class="princess">${pav().e}</div>
+ <div class="bubble">${rnd([gx('בּוֹאִי','בּוֹא')+' נִתְאַמֵּן, '+pav().t+'!','הַיּוֹם נַאֲסֹף כּוֹכָבִים ⭐',gx('מוּכָנָה','מוּכָן')+' לְהַכְתָּבָה?','כָּל מִלָּה – עוֹד יַהֲלוֹם 💎'])}</div>
+ ${f?`<div class="newcard">✨ יֵשׁ מִלִּים חֲדָשׁוֹת! ✨</div>`:''}
+ <div class="modes">
+  <button class="mode m0" onclick="start('hand')"><span class="em">✍️</span><span>כּוֹתְבִים בַּיָּד<small>שׁוֹמְעִים וְכוֹתְבִים בָּאֶצְבַּע</small></span></button>
+  <button class="mode m1" onclick="start('dict')"><span class="em">🎧</span><span>הַכְתָּבָה בַּמַּקְלֶדֶת<small>שׁוֹמְעִים וְלוֹחֲצִים עַל אוֹתִיּוֹת</small></span></button>
+  <button class="mode m2" onclick="start('scr')"><span class="em">🧩</span><span>מְסַדְּרִים אוֹתִיּוֹת<small>חִמּוּם קַל</small></span></button>
+  <button class="mode m3" onclick="learn()"><span class="em">📖</span><span>מַכִּירִים אֶת הַמִּלִּים<small>מַקְשִׁיבִים וְקוֹרְאִים</small></span></button>
+ </div>`}
+
+/* ====== LEARN ====== */
+function learn(){const f=freshList();const ws=f?f.words.slice():allWords();
+ app.innerHTML=header('home()')+`<h1>📖 מַכִּירִים אֶת הַמִּלִּים</h1><p class="sub">לוֹחֲצִים עַל מִלָּה וְשׁוֹמְעִים אוֹתָהּ</p>
+ <div class="wgrid">${ws.map((w,i)=>`<button class="wcard word" id="wc${i}" onclick="tapLearn(${i})">${esc(w)}</button>`).join('')}</div>
+ <div style="margin-top:16px"><button class="big" onclick="start('hand')">✍️ עַכְשָׁו הַכְתָּבָה!</button></div>`;
+ window._lw=ws}
+function tapLearn(i){const e=$('#wc'+i);speakWord(window._lw[i]);e.classList.add('bump');setTimeout(()=>e.classList.remove('bump'),400)}
+
+/* ====== GAME ====== */
+let G=null;
+function start(mode){const words=pickSession();if(!words.length){toast('אין מילים');return}
+ G={mode,words,i:0,earned:0,results:[],fresh:G_fresh};nextWord(true)}
+function nextWord(first){if(!first)G.i++;if(G.i>=G.words.length)return finish();
+ const w=G.words[G.i];G.target=parse(w);G.typed=[];G.sel=-1;G.tries=0;G.hints=0;G.revealed=false;G.done=false;G.msg='';G.marks=null;G.boxes=[{s:[]}];G.order=[];G.busy=false;G.peek=false;
+ if(G.mode==='scr'){let pool=G.target.map((c,i)=>({c,i}));
+  const vs=G.target.filter(c=>c.v);if(vs.length){const b=rnd(vs);const alt=rnd(BASE_V.filter(v=>v!==b.v&&nv(v)!==nv(b.v)).slice(0,4));pool.push({c:{l:b.l,d:b.d,v:alt},i:-1})}
+  G.pool=shuffle(pool).map(p=>Object.assign({used:false},p))}
+ renderGame();setTimeout(()=>speakWord(w),350)}
+function vowelSet(){const s=new Set(BASE_V);G.words.forEach(w=>parse(w).forEach(c=>{if(c.v)s.add(c.v)}));return [...s]}
+function renderGame(){const w=G.words[G.i];
+ const prog=G.words.map((_,i)=>`<i class="${i<G.i?'done':i===G.i?'cur':''}"></i>`).join('');
+ const tiles=G.typed.length?G.typed.map((c,i)=>`<div class="tile word ${G.marks?G.marks[i]:''} ${G.sel===i?'sel':''}" onclick="tapTile(${i})">${esc(cstr(c))||'&nbsp;'}</div>`).join(''):`<span class="ph">${G.mode==='scr'?gx('לַחֲצִי','לְחַץ')+' עַל הָאוֹתִיּוֹת לְפִי הַסֵּדֶר':'כָּאן תּוֹפִיעַ הַמִּלָּה '+gx('שֶׁלָּךְ','שֶׁלְּךָ')}</span>`;
+ let pad='';
+ if(G.mode==='dict'&&!G.done){
+  const base=(G.sel>=0?G.typed[G.sel]:G.typed[G.typed.length-1]);const bl=base?base.l+(base.d&&DG.has(base.l)?'\u05BC':''):'◌';
+  pad=`<div class="kb">${KEYS.map(k=>`<button class="k word ${'םןךףץ'.includes(k)?'fin':''}" onclick="key('${k}')">${k}</button>`).join('')}</div>
+  <div class="vk">${vowelSet().map(v=>`<button class="v word" onclick="vowel('${v}')">${bl}${v}<small>${VN[v].replace(/[\u05B0-\u05BC\u05C1\u05C2]/g,'')}</small></button>`).join('')}</div>
+  <div class="acts"><button class="del" onclick="back()">⌫ מְחִיקָה</button><button class="hint" onclick="hint()">💡 רֶמֶז</button><button class="ok" onclick="check()">✓ בְּדִיקָה</button></div>`}
+ if(G.mode==='scr'&&!G.done){pad=`<div class="pool">${G.pool.map((p,j)=>`<div class="tile word ${p.used?'used':''}" onclick="poolTap(${j})">${esc(cstr(p.c))}</div>`).join('')}</div>
+  <div class="acts" style="grid-template-columns:1fr 1fr"><button class="del" onclick="back()">⌫ מְחִיקָה</button><button class="ok" onclick="check()">✓ בְּדִיקָה</button></div>`}
+ if(G.done)pad=`<div class="stars">${'⭐'.repeat(G.got)}</div><button class="big green" onclick="sfx.tap();nextWord()">${G.i+1<G.words.length?'לַמִּלָּה הַבָּאָה ⬅':'סִיּוּם 🎉'}</button>`;
+ if(G.mode==='hand'&&!G.done)pad=`<div class="acts"><button class="del" onclick="handUndo()">↩️ בִּטּוּל</button><button class="hint" onclick="peek()">💡 הֲצָצָה</button><button class="ok" onclick="handCheck()">✓ בְּדִיקָה</button></div>`;
+ if(G.mode==='hand'&&G.done)pad=`<div class="stars">${'⭐'.repeat(G.got)}</div><button class="big green" onclick="sfx.tap();nextWord()">${G.i+1<G.words.length?'לַמִּלָּה הַבָּאָה ⬅':'סִיּוּם 🎉'}</button>`;
+ app.innerHTML=header('home()')+`<div class="prog">${prog}</div>
+ <div class="listen"><button class="speak" onclick="speakWord(G.words[G.i])">🔊 ${gx('שִׁמְעִי','שְׁמַע')}</button><button class="speak sm" onclick="speakWord(G.words[G.i],true)">🐢 לְאַט</button></div>
+ ${(G.revealed||G.peek||G.mode==='scr'&&G.tries>0||G.done)?`<div class="show word">${esc(w)}</div>`:''}
+ ${G.mode==='hand'?`<div class="hand" id="hand"></div>`:`<div class="answer">${tiles}</div>`}
+ <div class="msg ${G.done?'okm':'nom'}">${esc(G.msg)}</div>${pad}`;
+ if(G.mode==='hand')renderHand()}
+function tapTile(i){if(G.done)return;sfx.tap();
+ if(G.mode==='scr'){const c=G.typed.splice(i,1)[0];const p=G.pool.find(p=>p.used&&p.c===c);if(p)p.used=false;G.marks=null;return renderGame()}
+ G.sel=(G.sel===i?-1:i);renderGame()}
+function key(k){if(G.done)return;sfx.tap();const c=parse(k)[0];G.marks=null;G.msg='';
+ if(G.sel>=0){G.typed[G.sel]=c}else{G.typed.push(c)}renderGame()}
+function vowel(v){if(G.done)return;const i=G.sel>=0?G.sel:G.typed.length-1;if(i<0)return;sfx.tap();const c=G.typed[i];
+ c.v=(c.v===v?'':v);G.marks=null;G.msg='';renderGame()}
+function back(){if(G.done)return;sfx.tap();G.marks=null;G.msg='';
+ if(G.mode==='scr'){const c=G.typed.pop();const p=G.pool.find(p=>p.used&&p.c===c);if(p)p.used=false;return renderGame()}
+ if(G.sel>=0){G.typed.splice(G.sel,1);G.sel=-1}else{const c=G.typed[G.typed.length-1];if(!c)return;if(c.v&&!(c.l==='ו'&&c.v==='\u05B9'))c.v='';else G.typed.pop()}
+ renderGame()}
+function poolTap(j){if(G.done)return;const p=G.pool[j];if(p.used)return;sfx.tap();p.used=true;G.typed.push(p.c);G.marks=null;G.msg='';renderGame();
+ if(G.typed.length===G.target.length)setTimeout(check,250)}
+function hint(){if(G.done)return;const T=G.target;let i=0;while(i<T.length&&G.typed[i]&&cmpCell(G.typed[i],T[i])==='good')i++;
+ if(i>=T.length){G.msg='הַכֹּל נָכוֹן – '+gx('לַחֲצִי','לְחַץ')+' בְּדִיקָה ✓';return renderGame()}
+ G.typed=G.typed.slice(0,i);G.typed.push({...T[i]});G.hints++;G.sel=-1;G.marks=null;G.msg='עָזַרְתִּי '+gx('לָךְ','לְךָ')+' בְּאוֹת אַחַת 💡';sfx.tap();renderGame()}
+function check(){if(G.done||!G.typed.length)return;const T=G.target,Y=G.typed;
+ G.marks=Y.map((c,i)=>cmpCell(c,T[i]));const ok=Y.length===T.length&&G.marks.every(m=>m==='good');G.sel=-1;
+ const w=G.words[G.i],s=st(w);
+ if(ok){G.done=true;const max=G.revealed?1:(G.tries===0?3:2);G.got=Math.max(1,max-G.hints);S.stars+=G.got;G.earned+=G.got;
+  s.a++;if(G.tries===0&&!G.hints){s.f++;s.k++}else{s.k=0}save();G.results.push({w,got:G.got});
+  G.msg=rnd(PRAISE).replace('@@A',gx('אַלּוּפָה!','אַלּוּף!')).replace('@@B',gx('נְסִיכָה שֶׁל מִלִּים!','גִּבּוֹר שֶׁל מִלִּים!'));sfx.ok();confetti(G.got*8);cheer(G.msg);return renderGame()}
+ G.tries++;if(G.tries===1){s.m++;s.k=0;save()}sfx.no();
+ if(G.mode==='scr'){G.msg='כִּמְעַט! הִנֵּה הַמִּלָּה – '+gx('נַסִּי','נַסֵּה')+' שׁוּב 💪';G.revealed=true;G.typed=[];G.pool.forEach(p=>p.used=false);G.marks=null;renderGame();speakWord(w);return}
+ if(G.tries===1){G.msg='כִּמְעַט! '+explain(Y,T,false);cheer('כִּמְעַט! '+gx('נַסִּי','נַסֵּה')+' שׁוּב');}
+ else{G.revealed=true;G.msg=explain(Y,T,true)+' – עַכְשָׁו '+gx('כִּתְבִי','כְּתֹב')+' שׁוּב';G.typed=[];G.marks=null;G.boxes=[{s:[]}];G.order=[];speakWord(w)}
+ renderGame()}
+function finish(){const prev=S.seenSt,now=Math.min(STICKERS.length,Math.floor(S.stars/PER_STICKER));S.seenSt=now;save();sfx.win();confetti(60);
+ const perfect=G.results.filter(r=>r.got===3).length;
+ app.innerHTML=header('home()')+`<h1>🎉 ${gx('סִיַּמְתְּ','סִיַּמְתָּ')}! 🎉</h1><div class="princess">${pav().e}</div>
+ <div class="bubble">${gx('אָסַפְתְּ','אָסַפְתָּ')} ${G.earned} ⭐<br>${perfect} מִלִּים בְּלִי אַף טָעוּת!</div>
+ <div class="card"><div class="chips">${G.results.map(r=>`<span class="chip word" style="font-size:22px">${esc(r.w)} ${'⭐'.repeat(r.got)}</span>`).join('')}</div></div>
+ ${G.fresh&&!freshList()?`<div class="newcard">🏆 ${gx('סִיַּמְתְּ','סִיַּמְתָּ')} אֶת הַמִּלִּים הַחֲדָשׁוֹת! עַכְשָׁו מְתַרְגְּלִים אֶת כָּל הַמִּלִּים</div>`:''}
+ <div class="row"><button class="big" onclick="start('${G.mode}')">✨ עוֹד מִלִּים</button><button class="big gray" onclick="home()">🏰 הַבַּיְתָה</button></div>`;
+ cheer('כָּל הַכָּבוֹד '+pname()+'! '+gx('סִיַּמְתְּ','סִיַּמְתָּ')+'!');
+ if(now>prev){const s=STICKERS[now-1];setTimeout(()=>{const o=document.createElement('div');o.className='overlay';o.onclick=()=>o.remove();
+  o.innerHTML=`<div class="pop"><div style="font-size:24px;font-weight:800;color:#a21caf">${gx('קִבַּלְתְּ','קִבַּלְתָּ')} מַדְבֵּקָה חֲדָשָׁה!</div><div class="bigst">${s}</div><button class="big">יֶשׁ! 🎀</button></div>`;document.body.appendChild(o);confetti(40);sfx.win()},900)}}
+
+/* ====== HANDWRITING ====== */
+const BW=120,BH=170,BASE=0.68*BH,TOPZ=0.17*BH;
+function renderHand(){const h=$('#hand');if(!h)return;
+ const idx=[];G.boxes.forEach((b,i)=>{if(b.s.length)idx.push(i)});
+ h.innerHTML=G.boxes.map((b,i)=>{if(G.done&&!b.s.length)return '';const k=idx.indexOf(i);const m=G.marks&&k>=0?G.marks[k]:'';const rd=G.marks&&k>=0&&G.typed[k]?esc(cstr(G.typed[k])):'';
+  return `<div class="hbox ${m}"><canvas id="cv${i}" width="${BW*2}" height="${BH*2}"></canvas>${b.s.length&&!G.done?`<button class="x" onclick="clearBox(${i})">✕</button>`:''}<div class="rd word">${rd}</div></div>`}).join('');
+ G.boxes.forEach((b,i)=>{const cv=$('#cv'+i);drawBox(cv,b);if(!G.done)bindBox(cv,i)})}
+function addBox(prev){const h=$('#hand');if(!h)return;const n=G.boxes.length-1;
+ const pb=h.children[prev];if(pb&&!pb.querySelector('.x')){const x=document.createElement('button');x.className='x';x.textContent='✕';x.onclick=()=>clearBox(prev);pb.appendChild(x)}
+ const d=document.createElement('div');d.className='hbox';d.innerHTML=`<canvas id="cv${n}" width="${BW*2}" height="${BH*2}"></canvas><div class="rd word"></div>`;h.appendChild(d);
+ const cv=d.firstChild;drawBox(cv,G.boxes[n]);bindBox(cv,n)}
+function drawBox(cv,b){const c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,BW,BH);
+ c.strokeStyle='#f5d0fe';c.setLineDash([5,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(6,BASE);c.lineTo(BW-6,BASE);c.stroke();c.setLineDash([]);
+ c.fillStyle='#f0abfc';c.font='11px sans-serif';c.textAlign='center';c.fillText('נִקּוּד',BW/2,BH-6);
+ c.strokeStyle='#581c87';c.lineWidth=4.5;c.lineCap='round';c.lineJoin='round';
+ for(const st of b.s){c.beginPath();c.moveTo(st.x[0],st.y[0]);if(st.x.length===1)c.lineTo(st.x[0]+0.5,st.y[0]+0.5);for(let j=1;j<st.x.length;j++)c.lineTo(st.x[j],st.y[j]);c.stroke()}}
+function bindBox(cv,i){let cur=null;const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*BW/r.width,(e.clientY-r.top)*BH/r.height]};
+ cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);const [x,y]=pt(e);cur={x:[x],y:[y],t:[Date.now()]};G.boxes[i].s.push(cur);if(G.marks){G.marks=null;G.msg='';$('.msg').textContent=''}drawBox(cv,G.boxes[i])};
+ cv.onpointermove=e=>{if(!cur)return;e.preventDefault();const [x,y]=pt(e);cur.x.push(x);cur.y.push(y);cur.t.push(Date.now());drawBox(cv,G.boxes[i])};
+ cv.onpointerup=cv.onpointercancel=e=>{if(!cur)return;cur=null;G.order.push(i);
+  if(i===G.boxes.length-1){G.boxes.push({s:[]});addBox(i)}}}
+function clearBox(i){sfx.tap();G.boxes[i].s=[];G.order=G.order.filter(k=>k!==i);if(G.boxes.length>1&&i<G.boxes.length-1&&!G.boxes.slice(i+1).some(b=>b.s.length))G.boxes=G.boxes.slice(0,i+1);
+ if(i<G.boxes.length-1&&G.boxes.slice(i+1).some(b=>b.s.length)){}G.marks=null;G.msg='';renderGame()}
+function handUndo(){const i=G.order.pop();if(i===undefined)return;sfx.tap();G.boxes[i].s.pop();
+ while(G.boxes.length>1&&!G.boxes[G.boxes.length-1].s.length&&!G.boxes[G.boxes.length-2].s.length)G.boxes.pop();G.marks=null;G.msg='';renderGame()}
+function peek(){if(G.done||G.peek)return;sfx.tap();G.hints=Math.min(2,G.hints+1);G.peek=true;renderGame();setTimeout(()=>{if(G&&G.peek){G.peek=false;if(!G.done)renderGame()}},2500)}
+function bbox(st){const xs=st.x,ys=st.y;const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);return {x0,x1,y0,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}}
+const CONF={'ם':['ס'],'ס':['ם'],'ד':['ר','ך'],'ר':['ד','ך'],'ך':['ר','ד'],'ו':['ז','ן','י'],'ז':['ו','ן'],'ן':['ו','ז'],'ב':['כ'],'כ':['ב'],'ג':['נ'],'נ':['ג'],'י':['ו'],'ה':['ת'],'ת':['ה']};
+async function recognize(strokes){const ink=strokes.map(st=>[st.x.map(Math.round),st.y.map(Math.round),st.t.map(t=>t-strokes[0].t[0])]);
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
+ const r=await fetch('https://inputtools.google.com/request?ime=handwriting&app=mobilesearch&cs=1&oe=UTF-8',{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({options:'enable_pre_space',requests:[{writing_guide:{writing_area_width:BW,writing_area_height:BH},ink,language:'he'}]})});clearTimeout(to);
+ const j=await r.json();if(j[0]!=='SUCCESS')throw new Error('hw');
+ return (j[1][0][1]||[]).map(c=>c.normalize('NFD').replace(/[^\u05D0-\u05EA]/g,'')).filter(c=>c.length===1)}
+function vowelFrom(ns){if(!ns.length)return '';const B=ns.map(bbox);const small=0.13*BW;
+ const lines=B.filter(b=>Math.max(b.w,b.h)>=small),dots=B.filter(b=>Math.max(b.w,b.h)<small);
+ if(lines.length){const hasVert=lines.some(b=>b.h>b.w*0.9)||lines.some(b=>b.h>=b.w*0.45&&b.w>=small);
+  return (hasVert||dots.length)?'\u05B8':'\u05B7'}
+ if(dots.length===1)return '\u05B4';
+ if(dots.length===2){const dx=Math.abs(dots[0].cx-dots[1].cx),dy=Math.abs(dots[0].cy-dots[1].cy);return dx>=dy?'\u05B5':'\u05B0'}
+ const d=dots.slice().sort((a,b)=>a.cx-b.cx);const mono=(d[0].cy-d[1].cy)*(d[1].cy-d[2].cy)>0&&Math.abs(d[0].cy-d[2].cy)>6;return mono?'\u05BB':'\u05B6'}
+async function readBox(b,tgt){const B=b.s.map(bbox),small=0.12*BW;
+ const nik=[],top=[],dots=[],let_=[];
+ b.s.forEach((st,i)=>{const q=B[i],sm=Math.max(q.w,q.h)<small;
+  if(q.y0>=BASE-4)nik.push(st);else if(sm&&q.y1<=TOPZ+6)top.push(q);else if(sm)dots.push(st);else let_.push(st)});
+ if(!let_.length&&dots.length){let_.push(...dots);dots.length=0}
+ if(!let_.length)return {l:'?',d:false,v:vowelFrom(nik)};
+ const cands=await recognize(let_);
+ let l=cands[0]||'?';
+ if(tgt&&l!==tgt.l){const t=tgt.l;const top4=cands.slice(0,4);
+  const soundErr=sameSound({l,d:false},{l:t,d:false});
+  if(!soundErr&&top4.includes(t)&&!(CONF[t]||[]).includes(l))l=t;}
+ const lb=let_.map(bbox);const L={x0:Math.min(...lb.map(q=>q.x0)),x1:Math.max(...lb.map(q=>q.x1)),y0:Math.min(...lb.map(q=>q.y0)),y1:Math.max(...lb.map(q=>q.y1))};
+ const d=dots.some(st=>{const q=bbox(st);return q.cx>=L.x0-10&&q.cx<=L.x1+10&&q.cy>=L.y0-6&&q.cy<=L.y1+6});
+ let v=vowelFrom(nik);
+ if(!v&&l!=='ש'&&top.some(q=>q.cx<BW*0.55))v='\u05B9';
+ if(l==='ו'&&top.length&&!v)v='\u05B9';
+ return {l,d,v}}
+async function handCheck(){if(G.done||G.busy)return;const boxes=G.boxes.filter(b=>b.s.length);if(!boxes.length){G.msg=gx('כִּתְבִי','כְּתֹב')+' אוֹת בַּמִּשְׁבֶּצֶת ✍️';return renderGame()}
+ G.busy=true;$('.msg').textContent='בּוֹדֶקֶת... ✨';
+ const g=G;
+ try{const t=await Promise.all(boxes.map((b,i)=>readBox(b,g.target[i])));if(G!==g)return;g.typed=t}
+ catch(e){if(G!==g)return;G.busy=false;G.revealed=true;G.msg='אֵין אִינְטֶרְנֶט לִבְדִיקָה – הִנֵּה הַמִּלָּה, '+gx('תַּשְׁוִי בְּעַצְמֵךְ','תַּשְׁוֶה בְּעַצְמְךָ');return renderGame()}
+ G.busy=false;check()}
+
+/* ====== STICKERS ====== */
+function stickers(){const n=Math.min(STICKERS.length,Math.floor(S.stars/PER_STICKER)),r=S.stars%PER_STICKER;
+ app.innerHTML=header('home()')+`<h1>🎀 הָאוֹסֶף שֶׁלִּי</h1><p class="sub">כָּל ${PER_STICKER} כּוֹכָבִים = מַדְבֵּקָה חֲדָשָׁה</p>
+ ${n<STICKERS.length?`<div class="card"><div class="small">עוֹד ${PER_STICKER-r} ⭐ לַמַּדְבֵּקָה הַבָּאָה</div><div class="bar" style="margin-top:6px"><i style="width:${r*100/PER_STICKER}%"></i></div></div>`:''}
+ <div class="sgrid">${STICKERS.map((s,i)=>`<div class="st ${i<n?'':'lock'}">${i<n?s:'❔'}</div>`).join('')}</div>`}
+
+/* ====== PARENTS ====== */
+function gate(){const a=12+Math.floor(Math.random()*30),b=6+Math.floor(Math.random()*9);window._g=a+b;
+ app.innerHTML=header('home()')+`<div class="card p"><h2>🔒 אזור הורים</h2><p>כמה זה ${a} + ${b}?</p><input type="number" id="ga" inputmode="numeric"><div style="margin-top:10px"><button class="big" onclick="gateCheck()">כניסה</button></div></div>`;$('#ga').focus()}
+function gateCheck(){if(+$('#ga').value===window._g)parent();else{$('#ga').value='';$('#ga').placeholder='לא נכון, נסי שוב'}}
+function parent(){parent0();accInfo()}
+function parent0(){const he=!!heVoice();
+ app.innerHTML=header('home()')+`<h1>⚙️ אזור הורים</h1>
+ <div class="card p"><h2>הכתבה חדשה</h2><label class="big" style="text-align:center;cursor:pointer">📷 צילום של המילים השבוע<input type="file" accept="image/*" style="display:none" onchange="scanPhoto(this.files[0])"></label><p class="small">מצלמים את דף המילים, ואחרי זה בודקים ומתקנים לפני השמירה. אפשר עד 3 צילומים בשבוע.</p><button class="btn" onclick="editor(null)">✏️ או להקליד/להדביק מילים</button></div>
+ <div class="card p"><h2>החשבון</h2><div class="small" id="acc"></div><button class="btn" onclick="manageSub()">💳 מנוי / ביטול</button> <button class="btn red" onclick="logout()">התנתקות</button></div>
+ <div class="card p"><h2>רשימות המילים</h2>${S.lists.slice().reverse().map(l=>`<div class="lst"><b>${esc(l.title)}</b> <span class="small">(${l.words.length})</span><div class="word" style="font-size:22px;margin:4px 0">${l.words.map(esc).join(' · ')}</div>
+  <button class="btn" onclick="editor('${l.id}')">✏️ עריכה</button><button class="btn" onclick="recs('${l.id}')">🎙️ הקלטות</button><button class="btn red" id="dl-${l.id}" onclick="delList('${l.id}')">🗑️ מחיקה</button></div>`).join('')||'<p>אין רשימות</p>'}</div>
+ <div class="card p"><h2>הגדרות</h2>
+  <button class="btn" onclick="onboard(true)">🎭 החלפת שם ודמות (כעת: ${esc(pname())} ${pav().e})</button>
+  <label class="tg"><input type="checkbox" ${S.settings.strict?'checked':''} onchange="S.settings.strict=this.checked;S.settings.mod=Date.now();save()">להקפיד על קמץ/פתח וצירי/סגול (כבוי = מספיק שהצליל נכון)</label>
+  <label class="tg"><input type="checkbox" ${S.settings.voice?'checked':''} onchange="S.settings.voice=this.checked;S.settings.mod=Date.now();save()">קול מעודד ("כל הכבוד!")</label>
+  <label class="tg">מהירות הקראה <input type="range" min="0.5" max="1.1" step="0.05" value="${S.settings.rate}" onchange="S.settings.rate=+this.value;save();say('שָׁלוֹם '+pname())" style="flex:1"></label>
+  <p class="small">${he?'✅ נמצא קול עברי במכשיר.':'⚠️ לא נמצא קול עברי במכשיר – כדאי להקליט את המילים בקול שלך (🎙️ הקלטות), או להתקין "Speech Services by Google" + עברית.'}</p>
+  <button class="btn" onclick="cheer('שָׁלוֹם '+pname()+', '+gx('בּוֹאִי','בּוֹא')+' נִתְאַמֵּן')">🔊 בדיקת קול</button> <span class="small">קבצי הקול המוכנים מתנגנים גם בלי קול עברי במכשיר. מילים חדשות שתוסיפי לבד – כדאי להקליט.</span></div>
+ <div class="card p"><h2>התקדמות</h2>${progress()}</div>
+ <div class="card p"><h2>גיבוי</h2><p class="small">העתיקו את הקוד כדי להעביר את הרשימות וההתקדמות למכשיר אחר (בלי ההקלטות).</p>
+  <button class="btn" onclick="$('#bk').value=JSON.stringify({lists:S.lists,removed:S.removed,stats:S.stats,stars:S.stars,seenSt:S.seenSt,settings:S.settings});$('#bk').select()">ייצוא</button>
+  <button class="btn" onclick="importBk()">ייבוא</button><textarea id="bk" style="min-height:70px;margin-top:6px;direction:ltr"></textarea></div>`}
+function progress(){const ws=allWords().filter(w=>S.stats[w]&&S.stats[w].a+S.stats[w].m>0);
+ if(!ws.length)return '<p class="small">עוד אין נתונים – אחרי כמה תרגולים יופיע כאן מה קל ומה קשה.</p>';
+ ws.sort((a,b)=>(S.stats[b].m-S.stats[b].k)-(S.stats[a].m-S.stats[a].k));
+ return `<p class="small">⭐ סה"כ ${S.stars} כוכבים. המילים הקשות למעלה.</p><table><tr><th>מילה</th><th>הצלחות</th><th>בפעם הראשונה</th><th>טעויות</th></tr>${ws.map(w=>{const s=S.stats[w];return `<tr><td class="word">${esc(w)}</td><td>${s.a}</td><td>${s.f}</td><td>${s.m}</td></tr>`}).join('')}</table>`}
+function importBk(){try{const d=JSON.parse($('#bk').value);if(!d.lists)throw 0;Object.assign(S,d);save();S=load();alert('יובא בהצלחה');parent()}catch(e){alert('הקוד לא תקין')}}
+function delList(id){const b=$('#dl-'+id);if(!b.dataset.sure){b.dataset.sure=1;b.textContent='בטוח? לחצו שוב';return}
+ S.lists=S.lists.filter(l=>l.id!==id);S.removed.push(id);save();parent()}
+let ED=null;
+function editor(id){const l=id?S.lists.find(l=>l.id===id):null;const d=new Date();
+ ED={id,words:l?l.words.slice():[]};
+ app.innerHTML=header('parent()')+`<h1>${l?'✏️ עריכת רשימה':'➕ הכתבה חדשה'}</h1><div class="card p">
+ <label>שם (למשל תאריך או נושא)</label><input type="text" id="et" value="${esc(l?l.title:d.getDate()+'.'+(d.getMonth()+1)+' · ')}">
+ <p style="margin:12px 0 4px"><b>הדביקו כאן את המילים</b> – אפשר להעתיק ישר מהמשו"ב (עם הניקוד). מילה בכל שורה או עם רווחים.</p>
+ <textarea id="ew" placeholder="יָם&#10;אָמַר&#10;..." oninput="edParse()"></textarea>
+ <p class="small">המילים שיישמרו (לחיצה על מילה מוחקת אותה, למשל "ליום ראשון"):</p><div class="chips" id="ec"></div>
+ <div style="margin-top:12px"><button class="big" onclick="edSave()">💾 שמירה</button></div></div>`;
+ if(l)$('#ew').value=l.words.join('\n');edParse()}
+function edParse(){const raw=$('#ew').value;ED.words=[...new Set(raw.split(/[\s,،.;:()\-–]+/).map(cleanWord).filter(w=>/[\u05D0-\u05EA]/.test(w)))];
+ edChips()}
+function edChips(){$('#ec').innerHTML=ED.words.map((w,i)=>`<button class="chip word wordchip" onclick="ED.words.splice(${i},1);$('#ew').value=ED.words.join('\\n');edChips()">${esc(w)}${/[\u05B0-\u05BC\u05C1\u05C2]/.test(w)?'':'<b>בלי ניקוד</b>'} ✕</button>`).join('')||'<span class="small">אין עדיין מילים</span>'}
+function edSave(){if(!ED.words.length)return alert('אין מילים');const title=$('#et').value.trim()||'הכתבה';
+ if(ED.id){const l=S.lists.find(l=>l.id===ED.id);if(!l){parent();return}l.title=title;l.words=ED.words;l.edited=true;l.mod=Date.now()}
+ else{const d=new Date(),id='u-'+d.getTime();S.lists.push({id,title,date:d.toISOString().slice(0,10),words:ED.words,fresh:true,mod:Date.now()});save();return afterNewList(id)}
+ save();parent()}
+function afterNewList(id){if(!heVoice()){toast('אין במכשיר קול בעברית – הקליטו את המילים, כדי שאפשר יהיה לשמוע אותן');return recs(id)}toast('נשמר! אפשר לתת את הטלפון ל'+(P?P.name:'ילד'));home()}
+let REC=null;
+async function recs(id){const l=S.lists.find(l=>l.id===id);const has=await Promise.all(l.words.map(w=>recGet(w).then(b=>!!b).catch(()=>false)));
+ app.innerHTML=header('parent()')+`<h1>🎙️ הקלטות</h1><div class="card p"><p class="small">לחצו 🎙️ כדי להקליט, ושוב כדי לעצור. אם יש הקלטה, האפליקציה תשמיע אותה במקום הקול הממוחשב.</p>
+ ${l.words.map((w,i)=>`<div class="recrow"><span class="word">${esc(w)}</span><span>${has[i]?'✅':''}<button class="btn" onclick="speakWord(${JSON.stringify(w).replace(/"/g,'&quot;')})">▶️</button><button class="btn rec" id="rb${i}" onclick="recToggle(${i},'${id}')">🎙️</button>${has[i]?`<button class="btn red" onclick="recDel(${JSON.stringify(w).replace(/"/g,'&quot;')}).then(()=>recs('${id}'))">🗑️</button>`:''}</span></div>`).join('')}</div>`}
+async function recToggle(i,id){const l=S.lists.find(l=>l.id===id),w=l.words[i],b=$('#rb'+i);
+ if(REC&&REC.i===i){REC.mr.stop();return}
+ if(REC)return;
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(stream),ch=[];
+  REC={i,mr};b.classList.add('recing');b.textContent='⏹️';
+  mr.ondataavailable=e=>ch.push(e.data);
+  mr.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());REC=null;await recPut(w,new Blob(ch,{type:mr.mimeType}));recs(id)};
+  mr.start()}catch(e){alert('אין גישה למיקרופון')}}
+
+/* ====== INIT ====== */
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ====== CLOUD: accounts, sync, subscription ====== */
+const CFG={URL:'https://kjrzxapflukcxzxigcxx.supabase.co',ANON:'sb_publishable_mVTFLeeQ5UOXAewbDmg0Mw_DevBT7MI',PRICE:19,PAY_URL:'',CONTACT:'mayahezi@gmail.com'};
+let SES=null,_pt=null;
+const AUTH_BAD={auth:1};
+function sesSave(){SES?localStorage.setItem('wk-ses',JSON.stringify(SES)):localStorage.removeItem('wk-ses')}
+async function raw(path,o={}){const h={apikey:CFG.ANON,'Content-Type':'application/json'};if(SES&&o.auth!==false)h.Authorization='Bearer '+SES.access_token;if(o.prefer)h.Prefer=o.prefer;
+ const r=await fetch(CFG.URL+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined});
+ let j=null;try{j=await r.json()}catch(e){}return {r,j}}
+async function refreshSes(){const {r,j}=await raw('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:{refresh_token:SES.refresh_token}});
+ if([400,401,403].includes(r.status))throw AUTH_BAD;if(!r.ok)throw 0;SES=j;sesSave()}
+async function sb(path,o={}){let x=await raw('/rest/v1/'+path,o);if(x.r.status===401){await refreshSes();x=await raw('/rest/v1/'+path,o)}if(!x.r.ok)throw x.j;return x.j}
+async function fn(name,body){let x=await raw('/functions/v1/'+name,{method:'POST',body});if(x.r.status===401){await refreshSes();x=await raw('/functions/v1/'+name,{method:'POST',body})}return x}
+function authScreen(msg){app.innerHTML=`<h1>👑 ממלכת המילים 👑</h1><p class="sub">תרגול הכתבות עם ניקוד לילדים בכיתה א׳ – ההורה מצלם את המילים של השבוע וזהו.<br><b>שבועיים ניסיון חינם</b>, אחר כך ${CFG.PRICE} ₪ לחודש. אפשר לבטל בכל רגע.</p>
+ <div class="card"><label style="font-weight:700">אימייל של ההורה</label><input type="email" id="ae" autocomplete="email" style="width:100%;font-size:20px;padding:10px;border-radius:14px;border:3px solid #f0abfc;margin:6px 0 10px">
+ <label style="font-weight:700">סיסמה (לפחות 8 תווים)</label><input type="password" id="ap" autocomplete="current-password" style="width:100%;font-size:20px;padding:10px;border-radius:14px;border:3px solid #f0abfc;margin:6px 0">
+ <div class="msg nom" id="am">${msg||''}</div>
+ <label class="tg"><input type="checkbox" id="atc"><span>קראתי ואני מאשר/ת את <a href="terms.html" target="_blank">תנאי השימוש ומדיניות הפרטיות</a> (אני הורה/אפוטרופוס)</span></label>
+ <button class="big" onclick="doAuth('signup')">🎁 הרשמה ושבועיים חינם</button><div style="height:8px"></div><button class="big gray" onclick="doAuth('login')">כניסה (כבר יש לי חשבון)</button>
+ <p class="small"><a href="#" onclick="const p=$('#ap');p.type=p.type==='password'?'text':'password';return false">👁️ הצגת הסיסמה</a> · <a href="#" onclick="alert('לאיפוס סיסמה כתבו לנו: '+CFG.CONTACT);return false">שכחתי סיסמה</a></p>
+</div>`}
+async function doAuth(kind){try{await _doAuth(kind)}catch(e){const m=$('#am');if(m)m.textContent='אין חיבור לאינטרנט, נסו שוב'}}
+async function _doAuth(kind){const email=$('#ae').value.trim(),pw=$('#ap').value,m=$('#am');
+ if(!/^\S+@\S+\.\S+$/.test(email))return m.textContent='כתובת האימייל לא תקינה';
+ if(pw.length<8)return m.textContent='הסיסמה צריכה להיות לפחות 8 תווים';
+ if(kind==='signup'&&!$('#atc').checked)return m.textContent='צריך לאשר את התנאים';
+ m.textContent='רגע...';
+ if(kind==='signup'){const s=await raw('/functions/v1/signup',{method:'POST',auth:false,body:{email,password:pw}});
+  if(!s.r.ok)return m.textContent=s.r.status===409?'האימייל כבר רשום – נסו כניסה':s.r.status===429?'יותר מדי הרשמות היום, נסו שוב מחר':'ההרשמה נכשלה, נסו שוב'}
+ const {r,j}=await raw('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email,password:pw}});
+ if(!r.ok||!j.access_token)return m.textContent='אימייל או סיסמה לא נכונים';
+ SES=j;sesSave();boot()}
+async function forgot(){const e=$('#ae').value.trim();if(!e)return $('#am').textContent='כתבו את האימייל ואז לחצו שוב';
+ await raw('/auth/v1/recover',{method:'POST',auth:false,body:{email:e}});$('#am').textContent='שלחנו קישור לאיפוס סיסמה למייל'}
+function logout(){clearTimeout(_pt);localStorage.removeItem('wk-prof');SES=null;sesSave();P=null;PROF=null;KEY='wk-anon';S=load();authScreen()}
+async function fetchProf(){const p=(await sb('profiles?user_id=eq.'+SES.user.id+'&select=*'))[0];if(!p)throw 0;localStorage.setItem('wk-prof',JSON.stringify(p));return p}
+function cachedProf(){try{const p=JSON.parse(localStorage.getItem('wk-prof'));return p&&p.user_id===SES.user.id?p:null}catch(e){return null}}
+async function boot(){try{SES=JSON.parse(localStorage.getItem('wk-ses'))}catch(e){}
+ if(!SES)return authScreen();
+ try{await refreshSes();PROF=await fetchProf()}catch(e){
+  if(e===AUTH_BAD)return authScreen('צריך להיכנס מחדש');
+  PROF=cachedProf();if(!PROF)return authScreen('אין חיבור לאינטרנט. נסו שוב כשתהיה רשת')}
+ KEY='wk-'+SES.user.id;S=load();setP();
+ try{await sync()}catch(e){}
+ route()}
+function access(){return PROF&&(['active','trialing'].includes(PROF.sub_status)||new Date(PROF.trial_end)>new Date())}
+function route(){if(!P)return onboard();if(!access())return paywall();home()}
+function trialDays(){return Math.max(0,Math.ceil((new Date(PROF.trial_end)-Date.now())/864e5))}
+function paywall(){app.innerHTML=`<h1>👑 התקדמת יפה!</h1><div class="card" style="text-align:center"><p class="sub">${esc(P?P.name:'')} ${P?pav().e:''} ${gx('קִרְאִי','קְרָא')} לְאַבָּא אוֹ לְאִמָּא 💜</p><button class="big" onclick="payGate()">🔒 להורים</button></div>`}
+function payGate(){const a=12+Math.floor(Math.random()*30),b=6+Math.floor(Math.random()*9);const v=prompt('להורים: כמה זה '+a+' + '+b+'?');if(+v!==a+b)return;
+ app.innerHTML=`<h1>תקופת הניסיון הסתיימה</h1><div class="card" style="text-align:center"><p style="font-size:26px;font-weight:800">${CFG.PRICE} ₪ לחודש</p><p class="small">אפשר לבטל בכל רגע. הביטול מטופל עד יום עסקים אחד.</p><button class="big green" onclick="subscribe()">💳 המשך עם מנוי</button><div style="height:10px"></div><button class="big gray" onclick="logout()">התנתקות</button></div>`}
+function subscribe(){if(CFG.PAY_URL){location=CFG.PAY_URL;return}alert('התשלום המקוון עוד לא פעיל. כדי להמשיך כתבו לנו: '+CFG.CONTACT)}
+async function manageSub(){if(PROF.sub_status==='active'){if(PROF.cancel_requested_at){toast('בקשת הביטול כבר התקבלה');return}if(!confirm('לבטל את המנוי? המנוי יסתיים ולא תחויבו שוב.'))return;let r={ok:false};try{r=(await fn('cancel-request',{})).r}catch(e){}if(r.ok){PROF.cancel_requested_at=new Date().toISOString();toast('בקשת הביטול התקבלה. נטפל בה עד יום עסקים אחד');accInfo()}else alert('לא הצלחנו לשלוח את בקשת הביטול. נסו שוב, או כתבו לנו: '+CFG.CONTACT)}else subscribe()}
+function accInfo(){const e=$('#acc');if(e)e.textContent=(SES&&SES.user.email||'')+' · '+(PROF.sub_status==='active'?(PROF.cancel_requested_at?'מנוי פעיל – הביטול בטיפול':'מנוי פעיל'):access()?`ניסיון חינם – נשארו ${trialDays()} ימים`:'ללא מנוי')}
+function merge(mine,theirs){const removed=[...new Set([...(mine.removed||[]),...(theirs.removed||[])])];
+ const lists={};for(const l of [...(mine.lists||[]),...(theirs.lists||[])]){const o=lists[l.id];
+  if(!o||(l.mod||0)>(o.mod||0)||((l.mod||0)===(o.mod||0)&&(l.edited||!o.edited)))lists[l.id]=l}
+ const n=x=>(x.a||0)+(x.m||0)+(x.k||0);const stats=Object.assign({},theirs.stats);
+ for(const [w,v] of Object.entries(mine.stats||{}))if(!stats[w]||n(v)>n(stats[w]))stats[w]=v;
+ return {lists:Object.values(lists).filter(l=>!removed.includes(l.id)),removed,stats,stars:Math.max(mine.stars||0,theirs.stars||0),seenSt:Math.max(mine.seenSt||0,theirs.seenSt||0),
+  settings:(mine.settings&&mine.settings.mod||0)>(theirs.settings&&theirs.settings.mod||0)?mine.settings:theirs.settings}}
+let _sync=Promise.resolve();
+function sync(){return _sync=_sync.catch(()=>{}).then(doSync)}
+async function doSync(){if(!SES||KEY==='wk-anon')return;const key=KEY,uid=SES.user.id;
+ const r=(await sb('app_state?user_id=eq.'+uid+'&select=data'))[0];if(key!==KEY)return;
+ const cloud=r&&r.data&&r.data.lists?r.data:null;
+ if(cloud){localStorage.setItem(key,JSON.stringify(merge(S,cloud)));S=load()}
+ if(!cloud||JSON.stringify(cloud)!==JSON.stringify(S))await sb('app_state?on_conflict=user_id',{method:'POST',prefer:'resolution=merge-duplicates',body:{user_id:uid,data:S,updated_at:new Date().toISOString()}})}
+function pushSoon(){if(!SES||KEY==='wk-anon')return;clearTimeout(_pt);_pt=setTimeout(()=>sync().catch(()=>{}),2500)}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!SES||KEY==='wk-anon')return;
+ try{await sync();PROF=await fetchProf();setP()}catch(e){}});
+window.addEventListener('online',()=>sync().catch(()=>{}));
+async function scanPhoto(f){if(!f)return;toast('קוראים את המילים... כמה שניות ⏳');
+ try{const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(f)});
+  const sc=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const b64=c.toDataURL('image/jpeg',0.85).split(',')[1];const {r,j}=await fn('read-words',{image:b64});
+  if(r.status===429)return toast('הגעתם ל-3 צילומים השבוע. אפשר להקליד מילים ידנית');
+  if(r.status===402){return route()}
+  if(!r.ok||!j.words||!j.words.length)return toast('לא הצלחנו לקרוא מילים. נסו צילום ברור יותר או הקלדה ידנית');
+  editor(null);$('#ew').value=j.words.join('\n');edParse();$('#ew').insertAdjacentHTML('beforebegin',`<img alt="הדף שצולם" src="${c.toDataURL('image/jpeg',0.7)}" style="width:100%;border-radius:12px;margin:6px 0">`);toast('בדקו שהמילים נכונות ותקנו (לחיצה על מילה מוחקת אותה) ואז שמרו')}
+ catch(e){toast('הייתה בעיה בצילום, נסו שוב')}}
+boot();
+</script>
+</body>
+</html>
