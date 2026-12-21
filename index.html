@@ -228,8 +228,15 @@ function say(text,rate){if(!('speechSynthesis'in window))return;speechSynthesis.
 function afile(t){const m=window.AUDIO||{};const k=m[(t||'').normalize('NFC')];return k?'audio/'+k+'.mp3':null}
 function playUrl(u,rate){if(curAudio)curAudio.pause();if('speechSynthesis'in window)speechSynthesis.cancel();curAudio=new Audio(u);curAudio.playbackRate=rate||1;const p=curAudio.play();if(p&&p.catch)p.catch(()=>{});return curAudio}
 function cheer(text){if(!S.settings.voice)return;const f=afile(text);if(f)playUrl(f);else say(text,0.95)}
+async function cloudWord(w,slow){if(!SES||typeof caches==='undefined')return null;
+ const key=new Request('https://tts.local/'+(slow?'s/':'n/')+encodeURIComponent(w.normalize('NFC')));const c=await caches.open('wk-tts');let r=await c.match(key);
+ if(!r){if(!navigator.onLine)return null;const x=await fn('tts',{text:w,slow:!!slow});if(!x.r.ok||!x.j||!x.j.audio)return null;
+  const bin=atob(x.j.audio),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  await c.put(key,new Response(new Blob([u8],{type:'audio/mpeg'}),{headers:{'content-type':'audio/mpeg'}}));r=await c.match(key)}
+ return r?URL.createObjectURL(await r.blob()):null}
 async function speakWord(w,slow){const b=await recGet(w).catch(()=>null);
  if(b){playUrl(URL.createObjectURL(b),slow?0.6:1);return}
+ const cu=await cloudWord(w,slow).catch(()=>null);if(cu){playUrl(cu,1);return}
  const fs=slow&&afile('slow|'+w);if(fs){playUrl(fs,1);return}
  const f=afile(w);if(f){playUrl(f,slow?0.7:1);return}
  if(!heVoice())toast('🎙️ למילה הזאת אין עדיין קול – ההורים יכולים להקליט אותה באזור ההורים');
@@ -293,6 +300,7 @@ function tapLearn(i){const e=$('#wc'+i);speakWord(window._lw[i]);e.classList.add
 /* ====== GAME ====== */
 let G=null;
 function start(mode){const words=pickSession();if(!words.length){toast('אין מילים');return}
+ words.forEach(w=>cloudWord(w).catch(()=>{}));
  G={mode,words,i:0,earned:0,results:[],fresh:G_fresh};nextWord(true)}
 function nextWord(first){if(!first)G.i++;if(G.i>=G.words.length)return finish();
  const w=G.words[G.i];G.target=parse(w);G.typed=[];G.sel=-1;G.tries=0;G.hints=0;G.revealed=false;G.done=false;G.msg='';G.marks=null;G.boxes=[{s:[]}];G.order=[];G.busy=false;G.peek=false;
