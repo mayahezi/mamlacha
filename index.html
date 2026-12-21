@@ -6,11 +6,12 @@
 <title>ממלכת המילים</title>
 <meta name="theme-color" content="#c026d3">
 <link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ממלכת המילים"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;touch-action:manipulation}button{touch-action:manipulation}
 body{font-family:"Rubik","Noto Sans Hebrew","Segoe UI",Arial,sans-serif;color:#4a1d4f;
  background:linear-gradient(160deg,#ffe4f3 0%,#f5d0fe 45%,#ddd6fe 100%);background-attachment:fixed;
  user-select:none;-webkit-user-select:none;overflow-x:hidden}
@@ -62,7 +63,7 @@ h1{text-align:center;font-size:28px;margin:8px 0 2px;color:#a21caf;text-shadow:0
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .msg{text-align:center;font-size:20px;font-weight:700;min-height:30px;margin:4px 0}
 .msg.okm{color:#15803d}.msg.nom{color:#c2410c}
-.kb{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:6px}
+.kb{display:flex;flex-direction:column;gap:5px;margin-top:6px}.kr{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.kr:last-child{grid-template-columns:repeat(7,1fr);padding:0 6%}.k{font-size:26px!important}
 .k{background:#fff;border-radius:12px;font-size:30px;padding:6px 0 10px;box-shadow:0 3px 0 #e9d5ff;color:#581c87;line-height:1.2}
 .k:active{transform:translateY(2px);box-shadow:0 1px 0 #e9d5ff;background:#fae8ff}
 .k.fin{background:#f5f3ff}
@@ -150,7 +151,7 @@ const PER_STICKER=10;
 let KEY='wk-anon';
 const VN={'\u05B8':'קָמָץ','\u05B7':'פַּתָּח','\u05B6':'סֶגּוֹל','\u05B5':'צֵירֵי','\u05B4':'חִירִיק','\u05B9':'חוֹלָם','\u05BB':'קֻבּוּץ','\u05B0':'שְׁוָא','\u05B2':'חֲטַף פַּתָּח','\u05B1':'חֲטַף סֶגּוֹל','\u05B3':'חֲטַף קָמָץ'};
 const BASE_V=['\u05B8','\u05B7','\u05B6','\u05B5','\u05B4','\u05B9','\u05BB','\u05B0'];
-const KEYS=['א','בּ','ב','ג','ד','ה','ו','וּ','וֹ','ז','ח','ט','י','כּ','כ','ך','ל','מ','ם','נ','ן','ס','ע','פּ','פ','ף','צ','ץ','ק','ר','ש','ת'];
+const KROWS=[['ק','ר','א','ט','ו','ן','ם','פ'],['ש','ד','ג','כ','ע','י','ח','ל','ך','ף'],['ז','ס','ב','ה','נ','מ','צ','ת','ץ'],['בּ','כּ','פּ','וּ','וֹ','שׁ','שׂ']];
 const FIN={'ם':'מ','ן':'נ','ך':'כ','ף':'פ','ץ':'צ'};
 const DG=new Set(['ב','כ','פ','ו']);
 const PRAISE=['כָּל הַכָּבוֹד!','מְדֻיָּק!','@@A','@@B','יוֹפִי!','מַדְהִים!','וָאוּ, אֵיזֶה יֹפִי!'];
@@ -188,12 +189,13 @@ function parse(w){const out=[];for(const ch of (w||'').normalize('NFD')){const c
   if(c>=0x5D0&&c<=0x5EA)out.push({l:ch,d:false,v:''});
   else if(!out.length)continue;
   else if(c===0x5BC)out[out.length-1].d=true;
+  else if(c===0x5C1||c===0x5C2)out[out.length-1].s=ch;
   else if(c>=0x5B0&&c<=0x5BB)out[out.length-1].v=(c===0x5BA?'\u05B9':ch);}
  return out}
-function cstr(c){return c.l+(c.d&&DG.has(c.l)?'\u05BC':'')+(c.v||'')}
+function cstr(c){return c.l+(c.d&&DG.has(c.l)?'\u05BC':'')+(c.s||'')+(c.v||'')}
 function nv(v){if(S.settings.strict)return v;return {'\u05B8':'\u05B7','\u05B5':'\u05B6','\u05B2':'\u05B7','\u05B1':'\u05B6'}[v]||v}
 function letKey(c){return c.l+(c.d&&DG.has(c.l)?'*':'')}
-function cmpCell(t,g){if(!t||!g)return 'bad';if(letKey(t)!==letKey(g))return 'bad';if(nv(t.v)!==nv(g.v))return 'half';return 'good'}
+function cmpCell(t,g){if(!t||!g)return 'bad';if(letKey(t)!==letKey(g))return 'bad';if(t.s&&t.s!==g.s)return 'bad';if(nv(t.v)!==nv(g.v))return 'half';return 'good'}
 function cleanWord(t){return t.normalize('NFC').replace(/[^\u05B0-\u05BC\u05C1\u05C2\u05D0-\u05EA]/g,'')}
 const SOUND=[['כ','ק'],['ת','ט'],['א','ע'],['ח','כ'],['ו','ב'],['ס','ש'],['ך','ח']];
 function sameSound(a,b){const A=a.l==='כ'&&a.d?'ק':a.l,B=b.l==='כ'&&b.d?'ק':b.l;return SOUND.some(p=>p.includes(A)&&p.includes(B))}
@@ -207,6 +209,7 @@ function explain(T,G,reveal){
    if(t.l===g.l)return reveal?(g.d?'צָרִיךְ '+g.l+'ּ עִם נְקֻדָּה בְּתוֹכָהּ':'כָּאן '+g.l+' בְּלִי נְקֻדָּה'):gx('שִׂימִי','שִׂים')+' לֵב לַנְּקֻדָּה בְּתוֹךְ הָאוֹת';
    if(sameSound(t,g))return reveal?'נִשְׁמָע אוֹתוֹ דָּבָר, אֲבָל כָּאן כּוֹתְבִים '+cstr({l:g.l,d:g.d,v:''}):'יֵשׁ אוֹת אַחֶרֶת שֶׁנִּשְׁמַעַת אוֹתוֹ דָּבָר 🤔';
    return reveal?'כָּאן צְרִיכָה לִהְיוֹת הָאוֹת '+cstr({l:g.l,d:g.d,v:''}):'הָאוֹת הָאֲדֻמָּה לֹא נְכוֹנָה';}
+  if(t.s&&t.s!==g.s)return t.s==='\u05C1'?'בַּאוֹת שׁ הַנְּקֻדָּה בְּצַד יָמִין':'בַּאוֹת שׂ הַנְּקֻדָּה בְּצַד שְׂמֹאל';
   if(nv(t.v)!==nv(g.v)){
    if(!g.v)return 'עַל הָאוֹת '+g.l+' אֵין נִקּוּד';
    if(!t.v)return 'חָסֵר נִקּוּד בָּאוֹת '+t.l;
@@ -217,7 +220,11 @@ function explain(T,G,reveal){
 let curAudio=null;let voices=[];function loadVoices(){voices=speechSynthesis.getVoices()}
 if('speechSynthesis'in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function heVoice(){return voices.find(v=>/^(he|iw)/i.test(v.lang))}
-function say(text,rate){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='he-IL';const v=heVoice();if(v)u.voice=v;u.rate=rate||S.settings.rate;speechSynthesis.speak(u)}
+const TTSFIX={'וואו':'וָאוּ','ואו':'וָאוּ'};
+let _ip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_ip=e;const b=$('#inst');if(b)b.style.display='block'});
+function isApp(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone}
+function instBar(){if(isApp()||localStorage.getItem('wk-inst'))return '';const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);return `<div id="inst" class="card" style="text-align:center;font-size:15px;padding:10px;margin:6px 0">📲 ${ios?'כְּדֵי שֶׁזֶּה יִפָּתַח כְּמוֹ אַפְּלִיקַצְיָה: לוֹחֲצִים עַל <b>שִׁתּוּף</b> ואז <b>הוסף למסך הבית</b>':'<button class="speak sm" onclick="if(_ip){_ip.prompt()}else{toast(\'בתפריט הדפדפן: הוסף למסך הבית\')}">הוֹסִיפוּ לַמָּסָךְ הָרָאשִׁי</button>'} <button class="iconbtn" style="font-size:14px" onclick="localStorage.setItem('wk-inst',1);this.parentNode.remove()">✕</button></div>`}
+function say(text,rate){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(TTSFIX[text]||text);u.lang='he-IL';const v=heVoice();if(v)u.voice=v;u.rate=rate||S.settings.rate;speechSynthesis.speak(u)}
 function afile(t){const m=window.AUDIO||{};const k=m[(t||'').normalize('NFC')];return k?'audio/'+k+'.mp3':null}
 function playUrl(u,rate){if(curAudio)curAudio.pause();if('speechSynthesis'in window)speechSynthesis.cancel();curAudio=new Audio(u);curAudio.playbackRate=rate||1;const p=curAudio.play();if(p&&p.catch)p.catch(()=>{});return curAudio}
 function cheer(text){if(!S.settings.voice)return;const f=afile(text);if(f)playUrl(f);else say(text,0.95)}
@@ -263,7 +270,7 @@ function header(back){return `<div class="top">${back?`<button class="iconbtn" o
 /* ====== HOME ====== */
 function home(){G=null;const f=freshList();
  app.innerHTML=`<div class="top"><button class="iconbtn lock-lbl" onclick="gate()" title="להורים">🔒 להורים</button><span class="pill">⭐ ${S.stars}</span><button class="iconbtn" onclick="stickers()">🎀</button></div>
- <h1>👑 מַמְלֶכֶת הַמִּלִּים שֶׁל ${esc(pname())} 👑</h1>
+ <h1>👑 מַמְלֶכֶת הַמִּלִּים שֶׁל ${esc(pname())} 👑</h1>${instBar()}
  <div class="princess">${pav().e}</div>
  <div class="bubble">${rnd([gx('בּוֹאִי','בּוֹא')+' נִתְאַמֵּן, '+pav().t+'!','הַיּוֹם נַאֲסֹף כּוֹכָבִים ⭐',gx('מוּכָנָה','מוּכָן')+' לְהַכְתָּבָה?','כָּל מִלָּה – עוֹד יַהֲלוֹם 💎'])}</div>
  ${f?`<div class="newcard">✨ יֵשׁ מִלִּים חֲדָשׁוֹת! ✨</div>`:''}
@@ -300,7 +307,7 @@ function renderGame(){const w=G.words[G.i];
  let pad='';
  if(G.mode==='dict'&&!G.done){
   const base=(G.sel>=0?G.typed[G.sel]:G.typed[G.typed.length-1]);const bl=base?base.l+(base.d&&DG.has(base.l)?'\u05BC':''):'◌';
-  pad=`<div class="kb">${KEYS.map(k=>`<button class="k word ${'םןךףץ'.includes(k)?'fin':''}" onclick="key('${k}')">${k}</button>`).join('')}</div>
+  pad=`<div class="kb">${KROWS.map(r=>`<div class="kr">${r.map(k=>`<button class="k word ${'םןךףץ'.includes(k)?'fin':''}" onclick="key('${k}')">${k}</button>`).join('')}</div>`).join('')}</div>
   <div class="vk">${vowelSet().map(v=>`<button class="v word" onclick="vowel('${v}')">${bl}${v}<small>${VN[v].replace(/[\u05B0-\u05BC\u05C1\u05C2]/g,'')}</small></button>`).join('')}</div>
   <div class="acts"><button class="del" onclick="back()">⌫ מְחִיקָה</button><button class="hint" onclick="hint()">💡 רֶמֶז</button><button class="ok" onclick="check()">✓ בְּדִיקָה</button></div>`}
  if(G.mode==='scr'&&!G.done){pad=`<div class="pool">${G.pool.map((p,j)=>`<div class="tile word ${p.used?'used':''}" onclick="poolTap(${j})">${esc(cstr(p.c))}</div>`).join('')}</div>
@@ -337,7 +344,7 @@ function check(){if(G.done||!G.typed.length)return;const T=G.target,Y=G.typed;
   s.a++;if(G.tries===0&&!G.hints){s.f++;s.k++}else{s.k=0}save();G.results.push({w,got:G.got});
   G.msg=rnd(PRAISE).replace('@@A',gx('אַלּוּפָה!','אַלּוּף!')).replace('@@B',gx('נְסִיכָה שֶׁל מִלִּים!','גִּבּוֹר שֶׁל מִלִּים!'));sfx.ok();confetti(G.got*8);cheer(G.msg);return renderGame()}
  G.tries++;if(G.tries===1){s.m++;s.k=0;save()}sfx.no();
- if(G.mode==='scr'){G.msg='כִּמְעַט! הִנֵּה הַמִּלָּה – '+gx('נַסִּי','נַסֵּה')+' שׁוּב 💪';G.revealed=true;G.typed=[];G.pool.forEach(p=>p.used=false);G.marks=null;renderGame();speakWord(w);return}
+ if(G.mode==='scr'){G.msg='כִּמְעַט! הַמִּלָּה מוּצֶגֶת לְמַעְלָה – '+gx('נַסִּי','נַסֵּה')+' שׁוּב 💪';G.revealed=true;G.typed=[];G.pool.forEach(p=>p.used=false);G.marks=null;renderGame();cheer('כִּמְעַט! '+gx('נַסִּי','נַסֵּה')+' שׁוּב');return}
  if(G.tries===1){G.msg='כִּמְעַט! '+explain(Y,T,false);cheer('כִּמְעַט! '+gx('נַסִּי','נַסֵּה')+' שׁוּב');}
  else{G.revealed=true;G.msg=explain(Y,T,true)+' – עַכְשָׁו '+gx('כִּתְבִי','כְּתֹב')+' שׁוּב';G.typed=[];G.marks=null;G.boxes=[{s:[]}];G.order=[];speakWord(w)}
  renderGame()}

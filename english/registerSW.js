@@ -1,1 +1,1 @@
-if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/mamlacha/english/sw.js', { scope: '/mamlacha/english/' })})}
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/Program%20Files/Git/mamlacha/english/sw.js', { scope: '/Program%20Files/Git/mamlacha/english/' })})}
