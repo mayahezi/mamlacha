@@ -317,7 +317,7 @@ function renderGame(){const w=G.words[G.i];
  if(G.mode==='hand'&&G.done)pad=`<div class="stars">${'⭐'.repeat(G.got)}</div><button class="big green" onclick="sfx.tap();nextWord()">${G.i+1<G.words.length?'לַמִּלָּה הַבָּאָה ⬅':'סִיּוּם 🎉'}</button>`;
  app.innerHTML=header('home()')+`<div class="prog">${prog}</div>
  <div class="listen"><button class="speak" onclick="speakWord(G.words[G.i])">🔊 ${gx('שִׁמְעִי','שְׁמַע')}</button><button class="speak sm" onclick="speakWord(G.words[G.i],true)">🐢 לְאַט</button></div>
- ${(G.revealed||G.peek||G.mode==='scr'&&G.tries>0||G.done)?`<div class="show word">${esc(w)}</div>`:''}
+ ${(G.revealed||G.peek||G.mode==='scr'&&G.tries>1||G.done)?`<div class="show word">${esc(w)}</div>`:''}
  ${G.mode==='hand'?`<div class="hand" id="hand"></div>`:`<div class="answer">${tiles}</div>`}
  <div class="msg ${G.done?'okm':'nom'}">${esc(G.msg)}</div>${pad}`;
  if(G.mode==='hand')renderHand()}
@@ -344,7 +344,7 @@ function check(){if(G.done||!G.typed.length)return;const T=G.target,Y=G.typed;
   s.a++;if(G.tries===0&&!G.hints){s.f++;s.k++}else{s.k=0}save();G.results.push({w,got:G.got});
   G.msg=rnd(PRAISE).replace('@@A',gx('אַלּוּפָה!','אַלּוּף!')).replace('@@B',gx('נְסִיכָה שֶׁל מִלִּים!','גִּבּוֹר שֶׁל מִלִּים!'));sfx.ok();confetti(G.got*8);cheer(G.msg);return renderGame()}
  G.tries++;if(G.tries===1){s.m++;s.k=0;save()}sfx.no();
- if(G.mode==='scr'){G.msg='כִּמְעַט! הַמִּלָּה מוּצֶגֶת לְמַעְלָה – '+gx('נַסִּי','נַסֵּה')+' שׁוּב 💪';G.revealed=true;G.typed=[];G.pool.forEach(p=>p.used=false);G.marks=null;renderGame();cheer('כִּמְעַט! '+gx('נַסִּי','נַסֵּה')+' שׁוּב');return}
+ if(G.mode==='scr'){G.msg=G.tries>=2?'הִנֵּה הַמִּלָּה – '+gx('נַסִּי','נַסֵּה')+' שׁוּב 💪':'כִּמְעַט! '+gx('נַסִּי','נַסֵּה')+' שׁוּב 💪';if(G.tries>=2)G.revealed=true;G.typed=[];G.pool.forEach(p=>p.used=false);G.marks=null;renderGame();cheer('כִּמְעַט! '+gx('נַסִּי','נַסֵּה')+' שׁוּב');return}
  if(G.tries===1){G.msg='כִּמְעַט! '+explain(Y,T,false);cheer('כִּמְעַט! '+gx('נַסִּי','נַסֵּה')+' שׁוּב');}
  else{G.revealed=true;G.msg=explain(Y,T,true)+' – עַכְשָׁו '+gx('כִּתְבִי','כְּתֹב')+' שׁוּב';G.typed=[];G.marks=null;G.boxes=[{s:[]}];G.order=[];speakWord(w)}
  renderGame()}
