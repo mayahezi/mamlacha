@@ -472,7 +472,8 @@ function editor(id){const l=id?S.lists.find(l=>l.id===id):null;const d=new Date(
 function edParse(){const raw=$('#ew').value;ED.words=[...new Set(raw.split(/[\s,،.;:()\-–]+/).map(cleanWord).filter(w=>/[\u05D0-\u05EA]/.test(w)))];
  edChips()}
 function edChips(){$('#ec').innerHTML=ED.words.map((w,i)=>`<button class="chip word wordchip" onclick="ED.words.splice(${i},1);$('#ew').value=ED.words.join('\\n');edChips()">${esc(w)}${/[\u05B0-\u05BC\u05C1\u05C2]/.test(w)?'':'<b>בלי ניקוד</b>'} ✕</button>`).join('')||'<span class="small">אין עדיין מילים</span>'}
-function edSave(){if(!ED.words.length)return alert('אין מילים');const title=$('#et').value.trim()||'הכתבה';
+/* note: words without nikud are blocked on save (edSave) */
+function edSave(){if(!ED.words.length)return alert('אין מילים');const nn=ED.words.filter(w=>!/[\u05B0-\u05BC]/.test(w));if(nn.length){const ec=$('#ec');if(ec)ec.insertAdjacentHTML('beforebegin','');return alert('כדי שהמילה תוקרא נכון צריך ניקוד. הוסיפו ניקוד או מחקו (לחיצה על המילה) את: '+nn.join(', '))}const title=$('#et').value.trim()||'הכתבה';
  if(ED.id){const l=S.lists.find(l=>l.id===ED.id);if(!l){parent();return}l.title=title;l.words=ED.words;l.edited=true;l.mod=Date.now()}
  else{const d=new Date(),id='u-'+d.getTime();S.lists.push({id,title,date:d.toISOString().slice(0,10),words:ED.words,fresh:true,mod:Date.now()});save();return afterNewList(id)}
  save();parent()}
