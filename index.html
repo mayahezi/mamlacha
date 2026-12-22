@@ -474,12 +474,12 @@ function editor(id){const l=id?S.lists.find(l=>l.id===id):null;const d=new Date(
  <label>שם (למשל תאריך או נושא)</label><input type="text" id="et" value="${esc(l?l.title:d.getDate()+'.'+(d.getMonth()+1)+' · ')}">
  <p style="margin:12px 0 4px"><b>הדביקו כאן את המילים</b> – אפשר להעתיק ישר מהמשו"ב (עם הניקוד). מילה בכל שורה או עם רווחים.</p>
  <textarea id="ew" placeholder="יָם&#10;אָמַר&#10;..." oninput="edParse()"></textarea>
- <p class="small">המילים שיישמרו (לחיצה על מילה מוחקת אותה, למשל "ליום ראשון"):</p><div class="chips" id="ec"></div>
+ <p class="small">המילים שיישמרו (לחיצה על מילה מוחקת אותה, למשל "ליום ראשון"):</p><p class="small">🔊 לחצו כדי לשמוע איך המילה נשמעת. אם היא נשמעת לא נכון (למשל "קָשָׁה" בנקבה), שמרו ואז הקליטו אותה במסך "🎙️ הקלטות" – ההקלטה שלכם תושמע במקום הקול הממוחשב.</p><div class="chips" id="ec"></div>
  <div style="margin-top:12px"><button class="big" onclick="edSave()">💾 שמירה</button></div></div>`;
  if(l)$('#ew').value=l.words.join('\n');edParse()}
 function edParse(){const raw=$('#ew').value;ED.words=[...new Set(raw.split(/[\s,،.;:()\-–]+/).map(cleanWord).filter(w=>/[\u05D0-\u05EA]/.test(w)))];
  edChips()}
-function edChips(){$('#ec').innerHTML=ED.words.map((w,i)=>`<button class="chip word wordchip" onclick="ED.words.splice(${i},1);$('#ew').value=ED.words.join('\\n');edChips()">${esc(w)}${/[\u05B0-\u05BC\u05C1\u05C2]/.test(w)?'':'<b>בלי ניקוד</b>'} ✕</button>`).join('')||'<span class="small">אין עדיין מילים</span>'}
+function edChips(){$('#ec').innerHTML=ED.words.map((w,i)=>`<span style="display:inline-flex;align-items:center;gap:4px;margin:3px"><button class="btn" title="שמעו" onclick="speakWord(ED.words[${i}])">🔊</button><button class="chip word wordchip" onclick="ED.words.splice(${i},1);$('#ew').value=ED.words.join('\\n');edChips()">${esc(w)}${/[\u05B0-\u05BC\u05C1\u05C2]/.test(w)?'':'<b>בלי ניקוד</b>'} ✕</button></span>`).join('')||'<span class="small">אין עדיין מילים</span>'}
 /* note: words without nikud are blocked on save (edSave) */
 function edSave(){if(!ED.words.length)return alert('אין מילים');const nn=ED.words.filter(w=>!/[\u05B0-\u05BC]/.test(w));if(nn.length){const ec=$('#ec');if(ec)ec.insertAdjacentHTML('beforebegin','');return alert('כדי שהמילה תוקרא נכון צריך ניקוד. הוסיפו ניקוד או מחקו (לחיצה על המילה) את: '+nn.join(', '))}const title=$('#et').value.trim()||'הכתבה';
  if(ED.id){const l=S.lists.find(l=>l.id===ED.id);if(!l){parent();return}l.title=title;l.words=ED.words;l.edited=true;l.mod=Date.now()}
